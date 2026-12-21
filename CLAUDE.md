@@ -22,6 +22,11 @@ Vite + TypeScript + Three.js (WebGL2), kein Framework.
    Ergebnis oben links, in der Konsole und in `window.__perf`; muss `pass: true` liefern.
    Gemessen werden 600 Frames direkt hintereinander (Arbeitszeit inkl. GPU-Sync, ohne VSync/Compositing).
 
+## Veröffentlichung
+GitHub Pages aus Branch `gh-pages` (ohne Workflow, Token hat keine `workflow`-Berechtigung):
+`npm run build`, Inhalt von `dist/` plus leere `.nojekyll` als einzelnen Commit auf `gh-pages` pushen.
+URL: https://osanftleben.github.io/kostas-zimmer/
+
 ## Server
 - Nur den Preview-Server (Port 4180) verwenden, keinen Dev-Server. Nach jeder Änderung `npm run build` und die Seite neu laden.
 - Nach der Arbeit den Preview-Server beenden.
