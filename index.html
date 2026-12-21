@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Kostas Zimmer – 3D</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; overscroll-behavior: none; }
+      canvas { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+      #overlay {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+        white-space: pre-line; line-height: 1.7; padding: 24px; color: #f1ece4; font: 17px system-ui, sans-serif;
+        background: rgba(0, 0, 0, 0.55); cursor: pointer; user-select: none; z-index: 2;
+      }
+      #overlay.hidden { display: none; }
+      #joy {
+        display: none; position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); pointer-events: none;
+      }
+      #knob {
+        position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 50%;
+        background: rgba(255, 255, 255, 0.45); transform: translate(-50%, -50%);
+      }
+      #hint {
+        position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; color: rgba(255, 255, 255, 0.7);
+        font: 13px system-ui, sans-serif; pointer-events: none; opacity: 0; transition: opacity 1s;
+      }
+      #hint.show { animation: fade 6s forwards; }
+      body.vignette::after {
+        content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+        background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.42) 100%);
+      }
+      #perf {
+        position: fixed; top: 8px; left: 8px; padding: 6px 10px; white-space: pre; z-index: 5;
+        color: #0f0; font: 13px monospace; background: rgba(0, 0, 0, 0.75);
+      }
+      #perf:empty { display: none; }
+      @keyframes fade { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+    </style>
+  </head>
+  <body>
+    <div id="overlay">Lade Zimmer …</div>
+    <div id="joy"><div id="knob"></div></div>
+    <div id="perf"></div>
+    <div id="hint">Links ziehen: gehen · Rechts wischen: umsehen</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

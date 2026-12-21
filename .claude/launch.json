@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "kostas-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5180", "--strictPort"], "port": 5180 },
+    { "name": "kostas-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview", "--", "--port", "4180"], "port": 4180 }
+  ]
+}
