@@ -40,19 +40,26 @@ function noise(w: number, h: number, cx: number, cy: number, rand: () => number)
   for (let i = 0; i < grid.length; i++) grid[i] = rand();
   const out = new Float32Array(w * h);
   const sx = gw / w, sy = gh / h;
+  // Spaltenwerte einmal vorberechnen statt pro Pixel (Ladezeit)
+  const X0 = new Int32Array(w), X1 = new Int32Array(w), TX = new Float32Array(w);
+  for (let x = 0; x < w; x++) {
+    const fx = x * sx, xi = Math.floor(fx), t = fx - xi;
+    X0[x] = xi % gw;
+    X1[x] = (X0[x] + 1) % gw;
+    TX[x] = t * t * (3 - 2 * t);
+  }
   for (let y = 0; y < h; y++) {
-    const fy = y * sy;
-    const y0 = Math.floor(fy) % gh, y1 = (y0 + 1) % gh;
-    let ty = fy - Math.floor(fy);
+    const fy = y * sy, yi = Math.floor(fy);
+    const r0 = (yi % gh) * gw, r1 = (((yi % gh) + 1) % gh) * gw;
+    let ty = fy - yi;
     ty = ty * ty * (3 - 2 * ty);
+    const o = y * w;
     for (let x = 0; x < w; x++) {
-      const fx = x * sx;
-      const x0 = Math.floor(fx) % gw, x1 = (x0 + 1) % gw;
-      let tx = fx - Math.floor(fx);
-      tx = tx * tx * (3 - 2 * tx);
-      const a = grid[y0 * gw + x0] + (grid[y0 * gw + x1] - grid[y0 * gw + x0]) * tx;
-      const b = grid[y1 * gw + x0] + (grid[y1 * gw + x1] - grid[y1 * gw + x0]) * tx;
-      out[y * w + x] = a + (b - a) * ty;
+      const x0 = X0[x], x1 = X1[x], tx = TX[x];
+      const g00 = grid[r0 + x0], g10 = grid[r1 + x0];
+      const a = g00 + (grid[r0 + x1] - g00) * tx;
+      const b = g10 + (grid[r1 + x1] - g10) * tx;
+      out[o + x] = a + (b - a) * ty;
     }
   }
   return out;
@@ -77,13 +84,13 @@ function heightToNormal(hgt: Float32Array, w: number, h: number, strength: numbe
   const img = g.createImageData(w, h);
   const d = img.data;
   for (let y = 0; y < h; y++) {
-    const yu = (y - 1 + h) % h, yd = (y + 1) % h;
+    const ru = ((y - 1 + h) % h) * w, rd = ((y + 1) % h) * w, o = y * w;
     for (let x = 0; x < w; x++) {
-      const xl = (x - 1 + w) % w, xr = (x + 1) % w;
-      const dx = (hgt[y * w + xr] - hgt[y * w + xl]) * strength;
-      const dy = (hgt[yu * w + x] - hgt[yd * w + x]) * strength;
-      const inv = 1 / Math.hypot(dx, dy, 1);
-      const i = (y * w + x) * 4;
+      const xl = x === 0 ? w - 1 : x - 1, xr = x === w - 1 ? 0 : x + 1;
+      const dx = (hgt[o + xr] - hgt[o + xl]) * strength;
+      const dy = (hgt[ru + x] - hgt[rd + x]) * strength;
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      const i = (o + x) * 4;
       d[i] = (-dx * inv * 0.5 + 0.5) * 255;
       d[i + 1] = (-dy * inv * 0.5 + 0.5) * 255;
       d[i + 2] = (inv * 0.5 + 0.5) * 255;
@@ -105,6 +112,10 @@ function grayCanvas(v: Float32Array, w: number, h: number): HTMLCanvasElement {
   g.putImageData(img, 0, 0);
   return c;
 }
+
+/** Sinus-Tabelle (schneller als Math.sin in großen Pixelschleifen, nur für positive Argumente). */
+const SIN_N = 4096, SIN_MASK = SIN_N - 1, SIN_K = SIN_N / (Math.PI * 2);
+const SIN = new Float32Array(SIN_N).map((_, i) => Math.sin(i / SIN_K));
 
 export interface PBRSet {
   map?: THREE.Texture;
@@ -132,6 +143,7 @@ export function floorTextures(size: number): PBRSet {
   const shift: number[] = [];
   for (let i = 0; i < rows * 3; i++) shift.push(Math.floor(rand() * w));
   const gap = Math.max(1, size / 1024);
+  const ringF = (0.55 * 1024 / size) * 2.2;
   for (let y = 0; y < h; y++) {
     const r = Math.min(rows - 1, Math.floor(y / pw));
     const v = y - r * pw;
@@ -145,8 +157,9 @@ export function floorTextures(size: number): PBRSet {
       const ga = grainA[gi];
       const gf = grainF[gi];
       // Jahresringe: verzerrte Streifen entlang der Diele
-      const ring = Math.sin((v + ga * 60 + knots[gi] * 30) * (0.55 * 1024 / size) * 2.2 + id);
-      const ringDark = Math.pow(Math.max(0, ring), 6) * 0.12;
+      const ring = SIN[(((v + ga * 60 + knots[gi] * 30) * ringF + id) * SIN_K) & SIN_MASK];
+      const rp = ring > 0 ? ring * ring * ring : 0;
+      const ringDark = rp * rp * 0.12;
       let k = tone[id] * (0.86 + ga * 0.22 + gf * 0.06) - ringDark;
       const seam = v < gap, joint = u < gap;
       const edge = seam || joint;
@@ -182,7 +195,8 @@ export function walnutTextures(): PBRSet {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       const band = Math.sin((y + a[i] * 90) * 0.18);
-      const dark = Math.pow(Math.max(0, band), 4) * 0.3;
+      const bp = band > 0 ? band * band : 0;
+      const dark = bp * bp * 0.3;
       const k = 0.85 + a[i] * 0.3 + f[i] * 0.08 - dark;
       col[i * 4] = 82 * k;
       col[i * 4 + 1] = 66 * k;
@@ -256,8 +270,10 @@ export function wallNormal(): THREE.Texture {
 
 /** Blick aus dem Fenster in der Dämmerung: Plattenbauten, kahle Bäume. */
 export function outsideTexture(): THREE.Texture {
+  // Gezeichnet wird in 2048x1024-Koordinaten, gespeichert in halber Größe (Texturen max. 1024 px)
   const w = 2048, h = 1024;
-  const { c, g } = mk(w, h);
+  const { c, g } = mk(w / 2, h / 2);
+  g.scale(0.5, 0.5);
   const rand = rng(77);
   const sky = g.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, '#14203f');

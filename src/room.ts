@@ -80,7 +80,7 @@ export function buildRoom(scene: THREE.Scene, screenImg: HTMLImageElement, mobil
   const paint = new THREE.MeshStandardMaterial({ color: 0xdcd6cd, roughness: 0.93, normalMap: wallN, normalScale: new THREE.Vector2(0.18, 0.18) });
   const green = new THREE.MeshStandardMaterial({ color: 0x56734c, roughness: 0.9, normalMap: wallN, normalScale: new THREE.Vector2(0.15, 0.15) });
   const ceilingMat = new THREE.MeshStandardMaterial({ color: 0xefebe5, roughness: 0.97 });
-  const fl = T.floorTextures(mobile ? 1024 : 2048);
+  const fl = T.floorTextures(1024);
   const floorMat = new THREE.MeshStandardMaterial({ map: fl.map, normalMap: fl.normalMap, roughnessMap: fl.roughnessMap, normalScale: new THREE.Vector2(0.5, 0.5) });
   const wal = T.walnutTextures();
   const walnut = new THREE.MeshStandardMaterial({ map: wal.map, normalMap: wal.normalMap, normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.48 });
