@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Kostas Zimmer – 3D</title>
+    <style>html,body{overscroll-behavior:none;background:#000;height:100%;margin:0;overflow:hidden}canvas{touch-action:none;-webkit-user-select:none;user-select:none;display:block}#overlay{text-align:center;white-space:pre-line;color:#f1ece4;cursor:pointer;-webkit-user-select:none;user-select:none;z-index:2;background:#0000008c;justify-content:center;align-items:center;padding:24px;font:17px system-ui,sans-serif;display:flex;position:fixed;inset:0}#overlay.hidden{display:none}#joy{pointer-events:none;background:#ffffff14;border:2px solid #ffffff59;border-radius:50%;width:110px;height:110px;margin:-55px 0 0 -55px;display:none;position:fixed}#knob{background:#ffffff73;border-radius:50%;width:46px;height:46px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}#hint{text-align:center;color:#ffffffb3;pointer-events:none;opacity:0;font:13px system-ui,sans-serif;transition:opacity 1s;position:fixed;bottom:14px;left:0;right:0}#hint.show{animation:6s forwards fade}body.vignette:after{content:"";pointer-events:none;z-index:1;background:radial-gradient(#0000 35%,#0000006b 100%);position:fixed;inset:0}#perf{white-space:pre;z-index:5;color:#0f0;background:#000000bf;padding:6px 10px;font:13px monospace;position:fixed;top:8px;left:8px}#perf:empty{display:none}@keyframes fade{0%{opacity:1}70%{opacity:1}to{opacity:0}}</style>
+    <script type="module" crossorigin src="./assets/index-D-NNvkxU.js"></script>
+  </head>
+  <body>
+    <div id="overlay">Lade Zimmer …</div>
+    <div id="joy"><div id="knob"></div></div>
+    <div id="perf"></div>
+    <div id="hint">Links ziehen: gehen · Rechts wischen: umsehen</div>
+  </body>
+</html>
