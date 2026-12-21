@@ -23,6 +23,8 @@ Vite + TypeScript + Three.js (WebGL2), kein Framework.
    Gemessen werden 600 Frames direkt hintereinander (Arbeitszeit inkl. GPU-Sync, ohne VSync/Compositing).
 
 ## Veröffentlichung
+**Nur pushen (main und gh-pages), wenn der Nutzer es ausdrücklich sagt.**
+
 GitHub Pages aus Branch `gh-pages` (ohne Workflow, Token hat keine `workflow`-Berechtigung):
 `npm run build`, Inhalt von `dist/` plus leere `.nojekyll` als einzelnen Commit auf `gh-pages` pushen.
 URL: https://osanftleben.github.io/kostas-zimmer/
