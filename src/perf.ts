@@ -99,10 +99,10 @@ export class FrameMeter {
 
 const MAX_LISTED = 10;
 
-export function formatResult(r: PerfResult) {
+export function formatResult(r: PerfResult, size: string) {
   const ok = (b: boolean) => (b ? 'OK' : 'FEHLER');
   const lines = [
-    `Messlauf ${PERF_WIDTH}x${PERF_HEIGHT}, ${r.frames} Frames ohne VSync`,
+    `Messlauf ${size} Pixel, ${r.frames} Frames ohne VSync`,
     `Ø ${r.avgMs.toFixed(2)} ms | p99 ${r.p99Ms.toFixed(2)} ms | max ${r.maxMs.toFixed(2)} ms`,
     `< ${BUDGET_MS} ms: ${r.underBudgetPct.toFixed(1)} %  ${ok(r.underBudgetPct === 100)}`,
     `begehbar nach ${r.playableMs.toFixed(0)} ms  ${ok(r.playableMs < LOAD_BUDGET_MS)}`,

@@ -9,8 +9,9 @@ const mobile = matchMedia('(pointer: coarse)').matches;
 const overlay = document.getElementById('overlay')!;
 const hint = document.getElementById('hint')!;
 
-/** ?perf startet einen automatischen Messlauf (1920x1080, feste Kamerafahrt, 600 Frames). */
+/** ?perf startet einen automatischen Messlauf (PC: 1920x1080, Handy: echte Bildschirmauflösung; feste Kamerafahrt, 600 Frames). */
 const PERF = new URLSearchParams(location.search).has('perf');
+const PERF_FIXED = PERF && !mobile;
 const PERF_FRAMES = 600;
 /** Obergrenze der Bildpunkte am PC (entspricht Vollbild 1920x1080), damit das 17-ms-Budget auch bei hoher Skalierung hält. */
 const MAX_PIXELS = 1920 * 1080;
@@ -18,7 +19,7 @@ const phases: string[] = [];
 const phase = (label: string) => phases.push(`${label}: ${performance.now().toFixed(0)} ms`);
 
 function pixelRatio(w: number, h: number) {
-  if (PERF) return 1;
+  if (PERF_FIXED) return 1;
   if (mobile) return Math.min(devicePixelRatio, 1.5);
   return Math.min(devicePixelRatio, 2, Math.sqrt(MAX_PIXELS / (w * h)));
 }
@@ -74,7 +75,7 @@ async function main() {
   if (!mobile) document.body.classList.add('vignette');
 
   const resize = () => {
-    const w = PERF ? PERF_WIDTH : innerWidth, h = PERF ? PERF_HEIGHT : innerHeight;
+    const w = PERF_FIXED ? PERF_WIDTH : innerWidth, h = PERF_FIXED ? PERF_HEIGHT : innerHeight;
     const a = w / h;
     camera.aspect = a;
     // Hochformat: horizontales Sichtfeld nicht zu eng werden lassen
@@ -145,7 +146,8 @@ async function main() {
       frame(meter);
     }
     const r = meter.result();
-    document.getElementById('perf')!.textContent = formatResult(r) + '\nLadephasen:\n  ' + phases.join('\n  ');
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    document.getElementById('perf')!.textContent = formatResult(r, `${size.x}x${size.y}`) + '\nLadephasen:\n  ' + phases.join('\n  ');
     console.info('[perf]', r, phases);
     Object.assign(window, { __perf: { ...r, phases, times: meter.sortedTimes() } });
   }
